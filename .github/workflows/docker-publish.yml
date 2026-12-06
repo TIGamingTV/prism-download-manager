@@ -73,7 +73,8 @@ jobs:
             http://127.0.0.1:8800/api/auth/setup
           curl -fsS -b "$RUNNER_TEMP/jar" -H 'X-Prism-Request: 1' -H 'Content-Type: application/json' -d '{}' \
             http://127.0.0.1:8800/api/invoke/bootstrap | grep -q '"defaultDir":"/downloads"'
-          test -f "$RUNNER_TEMP/config/web-account.json"
+          # (/config is the Prism user's only: look from inside.)
+          docker exec prism test -f /config/web-account.json
           # The volumes belong to the user Prism runs as.
           test "$(stat -c %u "$RUNNER_TEMP/config")" = 1000
           docker rm -f prism
