@@ -1,0 +1,18 @@
+# Prism on my server, from the image this fork publishes (ghcr.io/tigamingtv/prism-server).
+#   docker compose -f docker-compose.ghcr.yml up -d    ->  http://<server>:8800, user "prism"
+#   docker compose -f docker-compose.ghcr.yml pull && docker compose -f docker-compose.ghcr.yml up -d   (update)
+services:
+  prism:
+    image: ghcr.io/tigamingtv/prism-server:latest
+    container_name: prism
+    restart: unless-stopped
+    ports:
+      - "8800:8800"
+    environment:
+      PRISM_WEB_PASSWORD: change-me
+      PUID: 1000
+      PGID: 1000
+      TZ: UTC  # your time zone, e.g. Europe/Berlin (the scheduler uses it)
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads
