@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/config" "$RUNNER_TEMP/downloads"
-          docker run -d --name prism -p 8800:8800 -e PRISM_WEB_PASSWORD=ci \
+          docker run -d --name prism -p 8800:8800 \
             -v "$RUNNER_TEMP/config:/config" -v "$RUNNER_TEMP/downloads:/downloads" prism-server:test
           for i in $(seq 60); do
             [ "$(docker inspect -f '{{.State.Health.Status}}' prism)" = healthy ] && break
@@ -62,10 +62,18 @@ jobs:
           docker logs prism
           test "$(docker inspect -f '{{.State.Health.Status}}' prism)" = healthy
           curl -fsS http://127.0.0.1:8800/api/health
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8800/)" = 401
-          curl -fsS -u prism:ci http://127.0.0.1:8800/ | grep -q __PRISM_SERVER__
-          curl -fsS -u prism:ci -H 'X-Prism-Request: 1' -H 'Content-Type: application/json' -d '{}' \
+          # The page is open, the rest only for a signed-in session.
+          curl -fsS http://127.0.0.1:8800/ | grep -q __PRISM_SERVER__
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'X-Prism-Request: 1' http://127.0.0.1:8800/api/invoke/bootstrap)" = 401
+          # The account, with the setup code from the log.
+          code=$(docker logs prism 2>&1 | grep -o 'setup code [A-Z0-9-]*' | awk '{print $3}')
+          test -n "$code"
+          curl -fsS -c "$RUNNER_TEMP/jar" -H 'X-Prism-Request: 1' -H 'Content-Type: application/json' \
+            -d "{\"user\":\"ci\",\"password\":\"a long password\",\"code\":\"$code\"}" \
+            http://127.0.0.1:8800/api/auth/setup
+          curl -fsS -b "$RUNNER_TEMP/jar" -H 'X-Prism-Request: 1' -H 'Content-Type: application/json' -d '{}' \
             http://127.0.0.1:8800/api/invoke/bootstrap | grep -q '"defaultDir":"/downloads"'
+          test -f "$RUNNER_TEMP/config/web-account.json"
           # The volumes belong to the user Prism runs as.
           test "$(stat -c %u "$RUNNER_TEMP/config")" = 1000
           docker rm -f prism
