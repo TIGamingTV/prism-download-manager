@@ -3,6 +3,24 @@
 A fast, open-source download manager for Windows, Linux and macOS, with browser integration
 and video downloads.
 
+## What's new in 1.3.1-5
+
+A build of this fork ([TIGamingTV/prism-download-manager](https://github.com/TIGamingTV/prism-download-manager)),
+on top of Prism 1.3.1.
+
+* **Torrents on or off from the first start** ([#293](https://github.com/FortoGraphy/prism-download-manager/issues/293)).
+  The first-run guide asks on its *Make it yours* page; a server starts with torrents off when
+  `PRISM_TORRENTS=0` is set (or `--no-torrents` is passed) before its first start. After that,
+  Settings → Connection → Torrents decides.
+* **With torrents off, queues pass over torrent downloads.** A paused torrent in a queue no longer
+  takes its slots from the direct downloads behind it, and the queue finishes (and runs its
+  finish action) instead of waiting on it.
+* **With torrents off, *Download again* on a torrent is refused** before anything is deleted, so
+  its files stay.
+* **No in-app updates** in this build: *Check for updates* points to this fork's releases page.
+  The installers aren't code-signed, so Windows SmartScreen and macOS Gatekeeper ask before the
+  first start. No Intel Mac build when GitHub has no runner for it.
+
 ## What's new in 1.3.1-4
 
 A build of this fork ([TIGamingTV/prism-download-manager](https://github.com/TIGamingTV/prism-download-manager)),

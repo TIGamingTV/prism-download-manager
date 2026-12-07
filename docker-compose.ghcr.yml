@@ -13,6 +13,7 @@ services:
       PUID: 1000
       PGID: 1000
       TZ: UTC  # your time zone, e.g. Europe/Berlin (the scheduler uses it)
+      # PRISM_TORRENTS: 0  # direct downloads only, no BitTorrent (first start only; then Settings)
     volumes:
       - ./config:/config
       - ./downloads:/downloads
