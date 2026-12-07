@@ -43,8 +43,24 @@ fn can_self_update() -> bool {
     }
 }
 
+/// Fork builds (`PRISM_NO_UPDATER` set when compiling) are updated by hand: they never offer
+/// the upstream releases, which would replace the build with one without the fork's changes.
+const NO_UPDATER: Option<&str> = option_env!("PRISM_NO_UPDATER");
+
+fn by_hand() -> String {
+    format!(
+        "This build is updated by hand: {}",
+        NO_UPDATER
+            .filter(|u| u.starts_with("https://"))
+            .unwrap_or("download the new version from its releases page")
+    )
+}
+
 #[tauri::command]
 pub async fn check_update(app: AppHandle) -> CmdResult<Option<UpdateInfo>> {
+    if NO_UPDATER.is_some() {
+        return Err(by_hand());
+    }
     // The Store installs updates itself: never offer a download from GitHub there.
     if crate::packaged::is_packaged() {
         return Ok(None);
@@ -64,6 +80,9 @@ pub async fn check_update(app: AppHandle) -> CmdResult<Option<UpdateInfo>> {
 
 #[tauri::command]
 pub async fn install_update(app: AppHandle) -> CmdResult<()> {
+    if NO_UPDATER.is_some() {
+        return Err(by_hand());
+    }
     if !can_self_update() {
         return Err("This installation is updated by your package manager or by hand.".into());
     }
